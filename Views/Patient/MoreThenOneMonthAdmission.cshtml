@@ -1,0 +1,53 @@
+@using OzMed.Web.Models
+
+ @model List<Admission>
+ @{
+   
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string FormatDate(DateTime? dt) => dt.HasValue ? dt.Value.ToString("dd.MM.yyyy HH:mm") : "—";
+}
+ <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="tblAdmissions" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Doktor</th>
+                        <th>Bölüm</th>
+                        <th>Açılış Tarihi</th>
+                        <th>Kapanış Tarihi</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model!= null && Model.Any())
+                {
+                    foreach (var a in Model)
+                    {
+                        
+                        <tr >
+                            <td>@a.Doctor.Name @a.Doctor.Surname</td>
+                            <td>@a.Doctor.Department.Name</td>
+                            <td>@FormatDate(a.AdmissionDate)</td>
+                            <td>@FormatDate(a.DischargeDate)</td>
+                            
+                            <td>
+                                <a asp-controller="Patient" asp-action="AdmissionDetails" asp-route-id="@a.AdmissionId"
+                                   class="btn btn-sm btn-outline-primary mr-1" title="Görüntüle">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">Kayıt bulunamadı.</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>

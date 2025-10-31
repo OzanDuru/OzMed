@@ -1,0 +1,122 @@
+@model EditPatientCardViewModel
+@{
+    ViewData["Title"] = "Hasta Kartı  Düzenle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Sayfa Başlık / Breadcrumb -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Hasta Bilgilerini Düzenle</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/Home/Index">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href='javascript:history.back()'>Hasta Kartı</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Hasta Düzenle</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Başlık Kart -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-user mr-2"></i>
+            <strong>@Model.Name @Model.Surname</strong>
+            — <span class="text-muted">@Model.NationalId</span>
+        </h6>
+    </div>
+</div>
+
+<!-- Form Kart -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Kişisel Bilgiler</h6>
+    </div>
+
+    <div class="card-body">
+        <!-- FORM -->
+        <form asp-controller="Patient" asp-action="EditPatientCard" method="post" class="needs-validation">
+            @Html.AntiForgeryToken()
+            <input asp-for="PatientId" type="hidden" value="@Model.PatientId" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="row">
+                <!-- Sol Kolon -->
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="Name" class="form-label">
+                            <i class="fas fa-user mr-2 text-gray-400"></i> Ad <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Name" class="form-control" required />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Surname" class="form-label">
+                            <i class="fas fa-user mr-2 text-gray-400"></i> Soyad <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Surname" class="form-control" required />
+                        <span asp-validation-for="Surname" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="NationalId" class="form-label">
+                            <i class="fas fa-id-card mr-2 text-gray-400"></i> T.C. Kimlik No <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="NationalId" class="form-control" maxlength="11" inputmode="numeric" pattern="\d{11}" required />
+                        <span asp-validation-for="NationalId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label asp-for="Phone" class="form-label">
+                            <i class="fas fa-phone mr-2 text-gray-400"></i> Telefon <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Phone" type="tel" class="form-control" maxlength="11" inputmode="numeric" pattern="\d{10,11}" placeholder="5xxxxxxxxx" required />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <!-- Sağ Kolon -->
+                <div class="col-md-6">
+                    <div class="form-group mb-3">
+                        <label asp-for="Address" class="form-label">
+                            <i class="fas fa-map-marker-alt mr-2 text-gray-400"></i> Adres
+                        </label>
+                        <textarea asp-for="Address" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tıbbi/Not Bilgileri -->
+            <div class="row">
+                <div class="col-md-12 col-lg-8">
+                    <div class="form-group mb-3">
+                        <label asp-for="Notes" class="form-label">
+                            <i class="fas fa-sticky-note mr-2 text-gray-400"></i> Genel Notlar
+                        </label>
+                        <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Hasta hakkında genel notlar..."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger small"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Butonları -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <hr class="my-3">
+                    <div class="d-flex justify-content-end">
+                        <a href='javascript:history.back()' class="btn btn-secondary mr-2">
+                            <i class="fas fa-times mr-2"></i> İptal
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save mr-2"></i> Güncelle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+        <!-- /FORM -->
+    </div>
+</div>

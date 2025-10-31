@@ -1,0 +1,41 @@
+
+@model List<Patient>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h4>Arama Sonuçları</h4>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-warning">Sonuç bulunamadı.</div>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>T.C.</th>
+                <th>Ad Soyad</th>
+                <th>Telefon</th>
+                <th>Adres</th>
+                <th>Aksiyon</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.NationalId</td>
+                <td>@p.Name @p.Surname</td>
+                <td>@p.Phone</td>
+                <td>@p.Address</td>
+                <td>
+                    <a asp-controller="Patient" asp-action="PatientCard" asp-route-id="@p.PatientId"
+                       class="btn btn-sm btn-primary">Kartı Aç</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

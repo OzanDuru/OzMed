@@ -1,0 +1,83 @@
+@model AdmissonDetailsViewModel
+@{
+    ViewData["Title"] = "Kayıt Detayı";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string FormatDate(DateTime dt) => dt == DateTime.MinValue ? "—" : dt.ToString("dd.MM.yyyy HH:mm");
+    bool isActive = Model.IsActive;
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Kayıt Detayı</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Patient" asp-action="Index">Hastalar</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Detay</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Hasta ve Kayıt Bilgileri</h6>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Hasta:</strong> @Model.PatientNameSurname</p>
+                        <p class="mb-2"><strong>T.C. Kimlik No:</strong> @Model.NationalId</p>
+                        <p class="mb-2"><strong>Doktor:</strong> @Model.DoktorNameSurname</p>
+                        <p class="mb-2"><strong>Bölüm:</strong> @Model.DepartmentName</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2"><strong>Açılış:</strong> @FormatDate(Model.AdmissionDate)</p>
+                        <p class="mb-2"><strong>Kapanış:</strong> @(string.IsNullOrWhiteSpace(Model.DischargeDate) ? "—" : Model.DischargeDate)</p>
+                        <p class="mb-2"><strong>Durum:</strong>
+                            @if (isActive)
+                            {
+                                <span class="badge badge-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-secondary">Kapalı</span>
+                            }
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <h6 class="text-muted"><i class="fas fa-sticky-note mr-2"></i> Not</h6>
+                    @if (string.IsNullOrWhiteSpace(Model.AdmissionNote))
+                    {
+                        <div class="text-muted">—</div>
+                    }
+                    else
+                    {
+                        <div class="p-3 bg-light border rounded">@Model.AdmissionNote</div>
+                    }
+                </div>
+
+                <div class="d-flex">
+                    <a asp-controller="Patient" asp-action="PatientCard" asp-route-id="@Model.PatientId" class="btn btn-outline-secondary mr-2">
+                        <i class="fas fa-chevron-left mr-1"></i> Geri Dön
+                    </a>
+
+                    @if (isActive)
+                    {
+                        <form asp-controller="Patient" asp-action="CloseCard" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <!-- AdmissionId'yi ViewModel'e eklediysen burada kullan -->
+                            <input type="hidden" name="id" value="@Model.AdmissionId"/>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-lock mr-1"></i> Kaydı Kapat
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

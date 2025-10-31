@@ -1,0 +1,161 @@
+@{
+    ViewData["Title"] = "Yeni Kayıt Aç";
+}
+@model NewAdmissionViewModel
+
+<!-- Sayfa Başlığı + Breadcrumb -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Yeni Kayıt Aç</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/Home/Index">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="javascript:history.back()">Hasta Kartı</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Yeni Kayıt</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Başlık Card -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        
+        <div class="text-gray-800">
+            <i class="fas fa-user mr-2"></i>
+            <strong>@Model.Name @Model.Surname</strong>
+            — <span class="text-muted">T.C. No: @Model.NationalId</span>
+        </div>
+    </div>
+</div>
+
+<!-- Form Card -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Kayıt Bilgileri</h6>
+    </div>
+
+    <div class="card-body">
+        <form asp-controller= "Patient" method="post" asp-action="NewAdmission">
+            @Html.AntiForgeryToken()
+            <input asp-for="PatientId" type="hidden" />  <!-- ÖNEMLİ! : eklemeye çalıştığın Admission’daki PatientId değeri patients tablosunda da olması için fk ihlali olmaması için şart  -->
+
+            <div class="row g-3">
+                <!-- Bölüm Seçimi -->
+                <div class="col-md-6">
+                    <div class="form-group">
+
+                        <label asp-for="DepartmentId" class="form-label">
+                            <i class="fas fa-hospital mr-2 text-gray-400"></i>
+                            Bölüm <span class="text-danger">*</span>
+                        </label>
+
+
+                        <select asp-for="DepartmentId"
+                                asp-items="Model.Departments"
+                                class="form-select"
+                                required>
+                            <option value="">— Bölüm Seçiniz —</option>
+                        </select>
+
+                    </div>
+                </div>
+
+                <!-- Doktor Seçimi -->
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="DoctorId" class="form-label">
+                            <i class="fas fa-user-md mr-2 text-gray-400"></i>
+                            Doktor <span class="text-danger">*</span>
+                        </label>
+                        <select asp-for="DoctorId" class="form-control" id="ddlDoctor" required 
+                            asp-items="Model.Doctors">
+                            <option value="">— Doktor Seçiniz —</option>
+                        </select>
+                    </div>
+                </div>
+
+              
+
+                <!-- Notlar -->
+                <div class="col-12">
+                    <div class="form-group">
+                        <label for="txtNotes" class="form-label">
+                            <i class="fas fa-sticky-note mr-2 text-gray-400"></i>
+                            Notlar
+                        </label>
+                        <textarea class="form-control" id="txtNotes" rows="4"
+                                  placeholder="Kayıt ile ilgili notlarınızı buraya yazabilirsiniz..." name ="Notes"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <hr class="my-3">
+                    <div class="d-flex justify-content-end">
+                        <button type="button" class="btn btn-secondary mr-2" id="btnCancel">
+                            <i class="fas fa-times mr-2"></i>İptal
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="btnSave">
+                            <i class="fas fa-save mr-2"></i>Kaydet
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+  // Sayfa yüklenince o anki yerel zamanı "yyyy-MM-ddTHH:mm" formatında input'a yaz
+  document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('txtAdmissionDate');
+    if (!input || input.value) return; // zaten değer varsa dokunma
+
+    const now = new Date();
+    // datetime-local UTC değil "yerel" ister; offset'i düşüp ISO'yu kırpıyoruz
+    const tzOffsetMs = now.getTimezoneOffset() * 60000;
+    const localISO = new Date(now - tzOffsetMs).toISOString().slice(0, 16);
+    input.value = localISO;
+  });
+   
+
+    
+    
+
+    /
+        // Başarılı kayıt mesajı (dummy)
+        showToast('Kayıt başarıyla açıldı (dummy)', 'success');
+
+        // 2 sn sonra hasta kartına yönlendir
+        setTimeout(function () {
+            window.location.href = '/Patient/PatientCard?id=@Model.PatientId';
+        }, 2000);
+    });
+
+    // İptal
+    $('#btnCancel').on('click', function () {
+        window.location.href = 'javascript:history.back()';
+    });
+
+    // Basit toast (Bootstrap 4 alert)
+    function showToast(message, type) {
+        var alertClass = "alert-" + type;
+        var toast = $(
+            '<div class="alert ' + alertClass + ' alert-dismissible fade show position-fixed" ' +
+            'style="top: 20px; right: 20px; z-index: 9999;" role="alert">' +
+            message +
+            '<button type="button" class="close" data-dismiss="alert" aria-label="Close">' +
+            '<span aria-hidden="true">&times;</span>' +
+            '</button>' +
+            '</div>'
+        );
+        $("body").append(toast);
+        setTimeout(function () { toast.alert("close"); }, 3000);
+    }
+
+    setCurrentDateTime();
+});
+</script>
+}

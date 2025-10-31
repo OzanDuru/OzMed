@@ -1,0 +1,355 @@
+@using OzMed.Web.Models
+@model PatientCardViewModel
+@{
+    ViewData["Title"] = "Hasta Kartı";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    string FormatDate(DateTime? dt) => dt.HasValue ? dt.Value.ToString("dd.MM.yyyy HH:mm") : "—";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Hasta Kartı</h1>
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Dashboard</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Patient" asp-action="Index">Hastalar</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Hasta Kartı</li>
+        </ol>
+    </nav>
+</div>
+
+<!-- Başlık Çubuğu -->
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <div class="d-flex">
+        <a asp-controller="Patient" asp-action="NewAdmission" asp-route-patientId="@Model.PatientId"
+           class="btn btn-primary mr-2" id="btnOpenAdmission">
+            <i class="fas fa-folder-open mr-2"></i>Kayıt Aç
+        </a>
+
+        <a asp-controller="Patient" asp-action="EditPatientCard" asp-route-id="@Model.PatientId"
+           class="btn btn-outline-secondary mr-2" id="btnEditPatient">
+            <i class="fas fa-edit mr-2"></i>Düzenle
+        </a>
+
+        
+    </div>
+</div>
+
+<div class="row">
+    <!-- Hasta Bilgileri -->
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">@Model.FirstName @Model.LastName</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 text-center mb-3">
+                        <img class="img-profile rounded-circle" src="~/img/undraw_profile.svg"
+                             style="width:100px;height:100px;" alt="avatar">
+                    </div>
+                    <div class="col-md-9">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-2">
+                                    <i class="fas fa-id-card mr-2 text-gray-400"></i>
+                                    <strong>T.C. Kimlik No:</strong> @Model.NationalId
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-phone mr-2 text-gray-400"></i>
+                                    <strong>Telefon:</strong> @Model.Phone
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2">
+                                    <i class="fas fa-map-marker-alt mr-2 text-gray-400"></i>
+                                    <strong>Adres:</strong> @Model.Address
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Özet Bilgiler + Hızlı Aksiyonlar -->
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Özet Bilgiler</h6>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-6 text-center">
+                        <div class="h4 mb-0 font-weight-bold text-gray-800">@Model.TotalAdmissionCount</div>
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Toplam Geliş</div>
+                    </div>
+                    <div class="col-6 text-center">
+                        @if (Model.Admissions.Any(a => a.AdmissionDate != null && a.DischargeDate == null))
+                        {
+                            <div class="h4 mb-0 font-weight-bold text-success">Var</div>
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Aktif Kayıt</div>
+                        }
+                        else
+                        {
+                            <div class="h4 mb-0 font-weight-bold text-secondary">Yok</div>
+                            <div class="text-xs font-weight-bold text-secondary text-uppercase mb-1">Aktif Kayıt</div>
+                        }
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-12 text-center">
+                        <div class="h6 mb-0 font-weight-bold text-gray-800">
+                            @FormatDate(Model.LastVisitDate)
+                        </div>
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Son Geliş Tarihi</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hızlı Aksiyonlar -->
+        <div class="card shadow mb-3">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Hızlı Aksiyonlar</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <a asp-controller="Patient" asp-action="NewAdmission" asp-route-patientId="@Model.PatientId"
+                           class="btn btn-primary btn-sm btn-block" id="btnQuickAdmission">
+                            <i class="fas fa-folder-open"></i>
+                        </a>
+                        <small class="d-block mt-1">Kayıt Aç</small>
+                    </div>
+                    <div class="col-4">
+                        <a asp-controller="Patient" asp-action="EditPatientCard" asp-route-id="@Model.PatientId"
+                           class="btn btn-outline-secondary btn-sm btn-block" id="btnQuickEdit">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <small class="d-block mt-1">Düzenle</small>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Geçmiş Gelişler -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">Hasta Gelişler</h6>
+        <div class="d-flex">
+            <select class="form-control form-control-sm mr-2" id="ddlStatusFilter" style="width:auto;">
+                <option value="all">Tümü</option>
+                <option value="active">Aktif</option>
+                <option value="closed">Kapalı</option>
+            </select>
+            <input type="text" class="form-control form-control-sm" id="txtSearch" placeholder="Ara..." style="width:200px;">
+        </div>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover" id="tblAdmissions" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Doktor</th>
+                        <th>Bölüm</th>
+                        <th>Açılış Tarihi</th>
+                        <th>Kapanış Tarihi</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @if (Model.Admissions != null && Model.Admissions.Any())
+                {
+                    foreach (var a in Model.Admissions)
+                    {
+                        var isActive = (a.AdmissionDate != null && a.DischargeDate == null);
+                        <tr data-status="@(isActive ? "active" : "closed")">
+                            <td>@a.Doctor.Name @a.Doctor.Surname</td>
+                            <td>@a.Doctor.Department.Name</td>
+                            <td>@FormatDate(a.AdmissionDate)</td>
+                            <td>@FormatDate(a.DischargeDate)</td>
+                            <td>
+                                @if (isActive)
+                                {
+                                    <span class="badge badge-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Kapalı</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-controller="Patient" asp-action="AdmissionDetails" asp-route-id="@a.AdmissionId"
+                                   class="btn btn-sm btn-outline-primary mr-1" title="Görüntüle">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+
+                                @if (isActive)
+                                {
+                                    <button class="btn btn-sm btn-outline-warning mr-1" title="Kapat"
+                                            data-toggle="modal" data-target="#modalCloseAdmission"
+                                            data-admission-id="@a.AdmissionId">
+                                        <i class="fas fa-lock"></i>
+                                    </button>
+                                }
+
+                                @* <button class="btn btn-sm btn-outline-danger" title="Sil"
+                                        data-toggle="modal" data-target="#modalDeleteAdmission"
+                                        data-admission-id="@a.AdmissionId">
+                                    <i class="fas fa-trash"></i>
+                                </button> *@
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">Kayıt bulunamadı.</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<!-- Hasta Sil -->
+<div class="modal fade" id="modalDeletePatient" tabindex="-1" role="dialog" aria-labelledby="modalDeletePatientLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalDeletePatientLabel">Hastayı Sil</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Kapat">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        Bu işlem geri alınamaz. Hastayı silmek istediğinize emin misiniz?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+        <form asp-controller="Patient" asp-action="Delete" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.PatientId" />
+            <button type="submit" class="btn btn-danger">Sil</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Kart Kapat (hastanın aktif admission'ını kapat) -->
+<div class="modal fade" id="modalCloseCard" tabindex="-1" role="dialog" aria-labelledby="modalCloseCardLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalCloseCardLabel">Hasta Kartını Kapat</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Kapat">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        Kartı kapattığınızda aktif işlem durdurulur. Emin misiniz?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+        <form asp-controller="Patient" asp-action="CloseCard" method="post" class="d-inline">
+            @Html.AntiForgeryToken() 
+            <input type="hidden" name="patientId" value="@Model.PatientId"/>
+            <button type="submit" class="btn btn-warning">Kapat</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Admission Kapat -->
+<div class="modal fade" id="modalCloseAdmission" tabindex="-1" role="dialog" aria-labelledby="modalCloseAdmissionLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalCloseAdmissionLabel">Kaydı Kapat</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Kapat">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        Seçili admission kapatılacak. Emin misiniz?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+        <form asp-controller="Patient" asp-action="CloseCard"  class="d-inline">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="hdnCloseAdmissionId" name="id" value="" />
+            <button type="submit" class="btn btn-warning">Kapat</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+@* <!-- Admission Sil -->
+<div class="modal fade" id="modalDeleteAdmission" tabindex="-1" role="dialog" aria-labelledby="modalDeleteAdmissionLabel" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalDeleteAdmissionLabel">Kaydı Sil</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Kapat">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        Seçili admission silinecek. Emin misiniz?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+        <form asp-controller="Admission" asp-action="Delete" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="hdnDeleteAdmissionId" name="id" value="" />
+            <button type="submit" class="btn btn-danger">Sil</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div> *@
+
+@section Scripts{
+<script>
+    // Satır butonlarından modal'a id taşı (BS4)
+    $('#modalCloseAdmission').on('show.bs.modal', function (e) {
+        var btn = $(e.relatedTarget);
+        var id = btn.data('admission-id');
+        $('#hdnCloseAdmissionId').val(id);
+    });
+
+   
+
+    // Basit arama/filtre
+    $('#txtSearch').on('input', function () {
+        var q = $(this).val().toLowerCase();
+        $('#tblAdmissions tbody tr').each(function () {
+            var text = $(this).text().toLowerCase();
+            $(this).toggle(text.indexOf(q) > -1);
+        });
+    });
+
+    $('#ddlStatusFilter').on('change', function () {
+        var val = $(this).val(); // all | active | closed
+        $('#tblAdmissions tbody tr').each(function () {
+            var status = $(this).data('status');
+            if (val === 'all') $(this).show();
+            else $(this).toggle(status === val);
+        });
+    });
+</script>
+}

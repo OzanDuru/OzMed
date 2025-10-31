@@ -1,0 +1,115 @@
+ @model PatientCardViewModel
+ 
+ <form asp-controller="Patient" asp-action="CreatePatient" method="post" novalidate>
+            @Html.AntiForgeryToken()
+
+           
+
+            <div class="form-row">
+                <!-- T.C. Kimlik No -->
+                <div class="form-group col-md-4">
+                    <label for="tc" class="small text-muted mb-1">T.C. Kimlik No</label>
+                    <input type="text"
+                           id="tc"
+                           asp-for="NationalId"
+                           class="form-control form-control-user"
+                           placeholder="11 haneli T.C. No"
+                           maxlength="11"
+                           inputmode="numeric"
+                           pattern="[0-9]*" />
+                    <span asp-validation-for="NationalId" class="text-danger small"></span>
+                </div>
+
+                <!-- Ad -->
+                <div class="form-group col-md-4">
+                    <label for="firstname" class="small text-muted mb-1">Ad</label>
+                    <input type="text"
+                           id="firstname"
+                           asp-for="FirstName"
+                           class="form-control form-control-user"
+                           placeholder="Ad" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+
+                <!-- Soyad -->
+                <div class="form-group col-md-4">
+                    <label for="lastname" class="small text-muted mb-1">Soyad</label>
+                    <input type="text"
+                           id="lastname"
+                           asp-for="LastName"
+                           class="form-control form-control-user"
+                           placeholder="Soyad" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <!-- Telefon -->
+                <div class="form-group col-md-4">
+                    <label for="phone" class="small text-muted mb-1">Telefon</label>
+                    <input type="tel"
+                           id="phone"
+                           asp-for="Phone"
+                           class="form-control form-control-user"
+                           placeholder="05xx xxx xx xx" />
+                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                </div>
+
+                <!-- Adres -->
+                <div class="form-group col-md-8">
+                    <label for="address" class="small text-muted mb-1">Adres</label>
+                    <input type="text"
+                           id="address"
+                           asp-for="Address"
+                           class="form-control form-control-user"
+                           placeholder="Adres" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <!-- İşlem butonları -->
+            @if (ViewBag.ErrorMessage != null)
+{
+            <div class="alert alert-danger">
+                @ViewBag.ErrorMessage
+            </div>
+}
+
+        <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-success btn-icon-split mr-2">
+                <span class="icon text-white-50"><i class="fas fa-check"></i></span>
+                <span class="text">Kaydet</span>
+            </button>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-light">Vazgeç</a>
+        </div>
+
+
+           @* @if (TempData["ErrorMessage"] != null)
+            {
+                <div id="errorAlert" style="padding:10px; background-color:#f8d7da; color:#721c24; border:1px solid #f5c6cb; border-radius:5px; margin:10px;">
+                    @TempData["ErrorMessage"]
+                </div>
+                <script>
+                    setTimeout(function () {
+                        var el = document.getElementById("errorAlert");
+                        if (el) el.style.display = "none";
+                    }, 3000);
+                </script>
+            }
+            *@
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div id="successAlert" style="padding:10px; background-color:#d4edda; color:#155724; border:1px solid #c3e6cb; border-radius:5px; margin:10px;">
+                    @TempData["SuccessMessage"]
+                </div>
+                <script>
+                    setTimeout(function () {
+                        var el = document.getElementById("successAlert");
+                        if (el) el.style.display = "none";
+                    }, 3000);
+                </script>
+            } 
+
+
+        </form>
